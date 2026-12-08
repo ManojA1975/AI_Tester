@@ -1,0 +1,9 @@
+{
+  "_comment": "Optional template for non-interactive runs. Supply actual values only when needed; sensitive keys are masked in logs and reports.",
+  "mobile_number": "",
+  "email": "",
+  "username": "",
+  "password": "",
+  "pin": "",
+  "permission_policy": "allow"
+}

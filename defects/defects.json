@@ -1,0 +1,17 @@
+{
+  "schema_version": "3.0",
+  "defects": [
+    {
+      "defect_id": "BUG-KUBY-TC-012",
+      "test_case_id": "KUBY-TC-012",
+      "module": "Settings & Account",
+      "screen_id": "SCR-002",
+      "scenario": "Verify interactive controls on 'Account (Settings)' satisfy minimum 44px touch targets",
+      "expected_result": "Interactive touch targets meet minimum size guidelines.",
+      "actual_result": "1/15 undersized targets: Kuboo",
+      "evidence_path": "evidence/com.kubynapp/run_20261203_140303/execution/screenshots/KUBY-TC-012_failed_1796287229472.png",
+      "xml_path": "evidence/com.kubynapp/run_20261203_140303/execution/xml/KUBY-TC-012_failed_1796287229472.xml",
+      "status": "OPEN"
+    }
+  ]
+}

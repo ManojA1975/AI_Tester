@@ -1,0 +1,61 @@
+# Universal AI-Powered Mobile App Testing Automation Framework Configuration
+
+device:
+  serial: "auto" # "auto" picks first connected ADB device, or specify explicit UDID
+  platform_name: "Android"
+  automation_name: "UiAutomator2"
+
+app:
+  package: "" # Target Android package name supplied dynamically at runtime
+  activity: "auto" # "auto" resolves LAUNCHER activity via ADB
+  apk_path: "" # Optional local APK path if app is not yet installed
+  no_reset: true
+  dont_stop_app_on_reset: true
+  auto_grant_permissions: false # Set false to test and interactively handle permission dialogs
+
+server:
+  appium_host: "127.0.0.1"
+  appium_port: 4725
+  new_command_timeout: 900
+
+timeouts:
+  implicit_wait_sec: 5
+  explicit_wait_sec: 10
+  poll_frequency_sec: 0.4
+  page_load_sec: 8
+  ui_stabilize_sec: 1.2
+
+exploration:
+  max_screens: 20
+  max_depth: 4
+  scroll_to_explore: true
+  capture_screenshots: true
+
+ai:
+  provider: "auto" # "auto" (uses GEMINI_API_KEY / OPENAI_API_KEY if present, else local semantic engine)
+  gemini_model: "gemini-2.5-flash"
+  openai_model: "gpt-4o-mini"
+  temperature: 0.2
+
+safety:
+  block_destructive_actions: true
+  destructive_keywords:
+    - "delete account"
+    - "close account"
+    - "deactivate"
+    - "remove device"
+    - "log out"
+    - "logout"
+    - "sign out"
+    - "pay now"
+    - "confirm payment"
+    - "transfer money"
+    - "send money"
+    - "place order"
+    - "checkout"
+    - "purchase"
+    - "clear data"
+    - "factory reset"
+    - "reset pin"
+    - "change pin"
+    - "change password"

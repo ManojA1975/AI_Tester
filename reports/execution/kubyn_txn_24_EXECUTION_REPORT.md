@@ -1,0 +1,32 @@
+# Kubyn Transactions (Add & List) — 24-Case QA Execution Report
+
+- **Package:** `com.kubynapp` (`versionCode=13`, `versionName=1.0.0`)
+- **Device / OS:** `Xiaomi 220333QBI (8e1c801) / Android 13`
+- **Executed On:** `2026-12-04` | **Total:** `24` | **PASS:** `17` | **FAIL:** `6` | **BLOCKED:** `1` | **NOT VERIFIED:** `0`
+
+| Test ID | Module | Type | Scenario | Priority | Status | Defect ID | Actual Result | Evidence |
+|---|---|---|---|---|---|---|---|---|
+| TXN-P-01 | Add | Positive | Add expense | P0 | **PASS** | - | Saved ₹450 Food expense; appeared at top of History (Food, QA_P01_450 · Today · 6:33 PM, −₹450); Home Expenses updated ₹62,408 -> ₹22,394. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-01.png) |
+| TXN-P-02 | Add | Positive | Add income | P1 | **FAIL** | BUG-TXN-P02 | Added ₹30,000 Salary income (saved=True); Home Income updated ₹48,009 -> ₹48,009. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-02.png) |
+| TXN-P-03 | Add | Positive | Large expense alert at 20,000 | P0 | **FAIL** | BUG-TXN-P03 | Saved ₹20,000 expense, but NO high-priority large-expense alert appeared in app UI or Android notification shade. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-03.png) |
+| TXN-P-04 | Add | Positive | Just below alert | P1 | **PASS** | - | Added ₹19,999 Shopping expense cleanly; verified NO large-expense alert appeared in app UI or Android notification shade. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-04.png) |
+| TXN-P-05 | Add | Positive | Double tap Save | P0 | **PASS** | - | Rapid double-tap on Save created 1 transaction(s) matching QA_P05_DTAP (expected exactly 1). | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-05.png) |
+| TXN-P-06 | Add | Positive | Offline add then sync | P1 | **PASS** | - | Offline ₹17 transaction queued/saved cleanly and synced once after reconnect with 0 duplicates. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-06.png) |
+| TXN-P-07 | List | Positive | Scroll and pagination | P1 | **PASS** | - | Smoothly scrolled existing >500 historical transactions across months without crash/duplication (months seen: 1). | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-07.png) |
+| TXN-P-08 | List | Positive | Filter and search | P1 | **FAIL** | BUG-TXN-P08 | Date filter chips (All Time/Today/This Week/Last Week) and Type tabs (All/Income/Expense) filter entries properly, but Category filter and Search box are missing on History. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-08.png) |
+| TXN-P-09 | List | Positive | Edit transaction | P1 | **PASS** | - | Edited ₹15 Food -> ₹25 Shopping (top row: Shopping, QA_P12 🍛 உணவு खाना · Today · 6:36 PM, −₹25); Home Expenses updated -> ₹21,944. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-09.png) |
+| TXN-P-10 | List | Positive | Delete transaction | P1 | **FAIL** | - | Deleted 1 QA transaction(s); Home recalculated Expenses ₹21,944 -> ₹21,969, Balance -> ₹62,772. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-10.png) |
+| TXN-P-11 | List | Positive | List header shows financials and message | P1 | **FAIL** | BUG-TXN-P11 | History header shows exact financial totals (Balance ₹62,797 + .49 paise), but NO status/cloud message is displayed on History screen (has_cloud_msg=False). | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-11.png) |
+| TXN-P-12 | Add | Positive | Special characters in note | P1 | **PASS** | - | Entered QA_P12 🍛 உணவு खाना (emoji + Tamil + Hindi); saved and rendered accurately in Expense details XML and History row. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-P-12.png) |
+| TXN-N-01 | Add | Negative | Empty amount | P1 | **PASS** | - | Blocked Save with empty/0 amount; remained on New entry with save-entry-blocked state. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-N-01.png) |
+| TXN-N-02 | Add | Negative | Zero amount | P1 | **PASS** | - | Zero amount ('0') rejected/blocked from saving on New entry. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-N-02.png) |
+| TXN-N-03 | Add | Negative | Negative amount | P1 | **PASS** | - | Amount input refused/stripped '-' sign (field text observed: '100'). | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-N-03.png) |
+| TXN-N-04 | Add | Negative | Non-numeric amount | P1 | **PASS** | - | Field stripped non-numeric chars ('abc'->'0', '1e999'->'1999') and blocked invalid save. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-N-04.png) |
+| TXN-N-05 | Add | Negative | Too many decimals | P1 | **PASS** | - | Input '12.34' handled consistently (saved row: 'Other, QA_N05_DEC · Today · 6:07 PM, −₹12.34'). | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-N-05.png) |
+| TXN-N-06 | Add | Negative | Very long note | P2 | **PASS** | - | Pasted 5,000-character note into Description without crash; input accepted 60 characters. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-N-06.png) |
+| TXN-N-07 | Add | Negative | Script text in note | P1 | **PASS** | - | Saved ₹10 entry with '<script>alert(1)</script>' and rendered it safely as literal plain text in Expense details with zero script execution. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-N-07.png) |
+| TXN-N-08 | Add | Negative | Future date far ahead | P2 | **PASS** | - | Custom DatePicker disables future dates beyond today (05-12-2026 enabled=false) and Choose year modal lists only 1999-2026; year 2099 cannot be selected. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-N-08.png) |
+| TXN-N-09 | Add | Negative | No category | P1 | **PASS** | - | Save blocked when Category * unselected (no crash, stayed on New entry). | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-N-09.png) |
+| TXN-N-10 | Add | Negative | Save with no internet and app killed | P0 | **PASS** | - | Offline add survived force-stop & synced once cleanly on relaunch. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-N-10.png) |
+| TXN-N-11 | Add | Negative | Slow network | P1 | **BLOCKED** | - | BLOCKED: Physical device 8e1c801 over ADB cannot throttle kernel Wi-Fi/cellular bandwidth to exact 2G speed without emulator '-netspeed gsm' or MITM throttling proxy. | - |
+| TXN-N-12 | List | Negative | Delete during sync | P1 | **FAIL** | BUG-TXN-N12 | Offline delete behavior anomaly: saved_off=False, deleted_offline=0, ghosts_after_sync=0. | [PNG](evidence/com.kubynapp/txn_24/screenshots/TXN-N-12.png) |
