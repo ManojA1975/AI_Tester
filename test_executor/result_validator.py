@@ -29,9 +29,13 @@ class ResultValidator:
         priority: str = "P1",
         defect_id: Optional[str] = None,
         duration_sec: float = 0.0,
+        original_evidence_path: Optional[Path] = None,
+        failed_locator: str = "",
+        annotation_info: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Evaluates assertion outcome and returns a structured, redacted test result record."""
         ev_str = str(evidence_path.as_posix())
+        orig_str = str(original_evidence_path.as_posix()) if original_evidence_path else ev_str
         xml_str = str(xml_path.as_posix()) if xml_path else ""
 
         if is_blocked:
@@ -49,6 +53,7 @@ class ResultValidator:
                 "defect_id": None,
                 "remarks": "Protected by framework safety or hardware guardrail.",
                 "evidence_path": ev_str,
+                "original_evidence_path": orig_str,
                 "xml_path": xml_str,
                 "duration_sec": round(duration_sec, 2),
             }
@@ -69,6 +74,7 @@ class ResultValidator:
                 "defect_id": None,
                 "remarks": "Action incomplete or verification insufficient.",
                 "evidence_path": ev_str,
+                "original_evidence_path": orig_str,
                 "xml_path": xml_str,
                 "duration_sec": round(duration_sec, 2),
             }
@@ -77,7 +83,7 @@ class ResultValidator:
         auto_defect = defect_id or (f"BUG-{tcid}" if status == "FAIL" else None)
         clean_actual = redact_value("output", assertion_result.actual)
 
-        return {
+        record: Dict[str, Any] = {
             "test_case_id": tcid,
             "module": module,
             "test_type": test_type,
@@ -91,6 +97,12 @@ class ResultValidator:
             "defect_id": auto_defect,
             "remarks": "Verified with explicit UI assertion." if status == "PASS" else (assertion_result.message or "Assertion failed."),
             "evidence_path": ev_str,
+            "original_evidence_path": orig_str,
             "xml_path": xml_str,
             "duration_sec": round(duration_sec, 2),
         }
+        if failed_locator:
+            record["failed_locator"] = failed_locator
+        if annotation_info is not None:
+            record["annotation_info"] = annotation_info
+        return record

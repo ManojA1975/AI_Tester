@@ -13,6 +13,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+from reports.excel_hyperlink_manager import ExcelHyperlinkManager
 
 
 def generate_ai_chat_reports(
@@ -180,7 +181,7 @@ def generate_ai_chat_reports(
     for idx, w in enumerate([16, 10, 26, 12, 38, 56, 52, 44], 1):
         ws_def.column_dimensions[get_column_letter(idx)].width = w
 
-    wb.save(excel_out_path)
+    ExcelHyperlinkManager.save_workbook(wb, excel_out_path, base_dirs=[PROJECT_ROOT])
 
     # ---- 2. Markdown Execution Report ----
     exec_md_path.parent.mkdir(parents=True, exist_ok=True)

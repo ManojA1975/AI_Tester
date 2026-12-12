@@ -12,6 +12,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+from reports.excel_hyperlink_manager import ExcelHyperlinkManager
 
 
 def build_evaluated_rows() -> List[Dict[str, Any]]:
@@ -317,7 +318,7 @@ def generate_dashboard_reports() -> Dict[str, Any]:
     for idx, w in enumerate([16, 14, 12, 42, 54, 42, 46], 1):
         ws_def.column_dimensions[get_column_letter(idx)].width = w
 
-    wb.save(excel_out)
+    ExcelHyperlinkManager.save_workbook(wb, excel_out, base_dirs=[PROJECT_ROOT])
 
     # Markdown Execution Report
     md_lines = [

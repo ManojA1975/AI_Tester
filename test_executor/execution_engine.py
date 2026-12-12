@@ -20,6 +20,7 @@ from core.input_collector import InteractiveInputCollector, detect_required_inpu
 from core.models import AppModel
 from core.navigation_planner import NavigationPlanner
 from core.self_locator import SelfLocator
+from execution_recovery.screenshot_annotator import ScreenshotAnnotator
 from .result_validator import ResultValidator
 from .retry_manager import RetryManager
 
@@ -246,6 +247,7 @@ class ExecutionEngine:
                 )
 
         last_assertion: Optional[AssertionResult] = None
+        last_failed_locator: str = ""
         for step in action_steps:
             act = step.get("action", "")
 
@@ -273,6 +275,7 @@ class ExecutionEngine:
                     self.executor.scroll_down()
                     ok = self.executor.tap(loc, timeout_sec=2.0)
                 if not ok:
+                    last_failed_locator = loc
                     last_assertion = AssertionResult(
                         False,
                         f"Control '{loc}' is clickable and responds.",
@@ -288,6 +291,7 @@ class ExecutionEngine:
                 text_val = step.get("text", "")
                 ok = self.executor.type_text(loc, text_val)
                 if not ok:
+                    last_failed_locator = loc
                     last_assertion = AssertionResult(
                         False,
                         f"Input field '{loc}' accepts text entry.",
@@ -319,13 +323,16 @@ class ExecutionEngine:
                     self.executor.scroll_down()
                     last_assertion = self.assertor.assert_element_present(loc, timeout_sec=2.0)
                 if not last_assertion.passed:
+                    last_failed_locator = loc
                     break
 
             elif act == "assert_text_contains":
+                loc = step.get("locator", "")
                 last_assertion = self.assertor.assert_text_contains(
-                    step.get("locator", ""), step.get("text", ""), timeout_sec=0.5 if self.mock_mode else 3.0
+                    loc, step.get("text", ""), timeout_sec=0.5 if self.mock_mode else 3.0
                 )
                 if not last_assertion.passed:
+                    last_failed_locator = loc
                     break
 
             elif act == "assert_no_crash":
@@ -389,8 +396,31 @@ class ExecutionEngine:
             last_assertion = AssertionEngine.assert_no_crash_dialog(xml)
 
         ev = self.capture_evidence(tcid, "verified" if last_assertion.passed else "failed")
+        orig_shot = ev["screenshot"]
+        effective_shot = orig_shot
+        annotation_info: Optional[Dict[str, Any]] = None
+        if not last_assertion.passed:
+            ann = ScreenshotAnnotator.annotate_if_issue(
+                screenshot_path=orig_shot,
+                test_case_id=tcid,
+                status="FAIL",
+                xml_path=ev["ui_xml"],
+                failed_locator=last_failed_locator,
+                actual_result=last_assertion.actual,
+                failure_message=last_assertion.message,
+                expected=last_assertion.expected,
+                scenario=scenario,
+                base_dir=PROJECT_ROOT,
+            )
+            annotation_info = ann.to_dict()
+            if ann.annotated and ann.annotated_path:
+                effective_shot = Path(ann.annotated_path)
+
         return ResultValidator.evaluate(
-            last_assertion, tcid, scenario, ev["screenshot"], xml_path=ev["ui_xml"],
+            last_assertion, tcid, scenario, effective_shot, xml_path=ev["ui_xml"],
             module=module, test_type=test_type, screen_id=screen_id,
             expected=expected, priority=priority, duration_sec=time.time() - t0,
+            original_evidence_path=orig_shot,
+            failed_locator=last_failed_locator,
+            annotation_info=annotation_info,
         )

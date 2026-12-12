@@ -1,0 +1,82 @@
+# ==============================================================================
+# Kubyn Autonomous QA Framework - .gitignore
+# Ignores generated QA artifacts, screenshots, reports, XML dumps, logs, caches
+# while preserving all framework source code, configs, and test datasets.
+# ==============================================================================
+
+# --- Screenshots & Visual Evidence ---
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+screenshots/
+evidence/
+!evidence/.gitkeep
+
+# --- Excel Reports & Spreadsheets ---
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+~$*.xlsx
+reports/excel/
+
+# --- XML UI Hierarchy & Test Dumps ---
+*.xml
+
+# --- Test Execution, Defect & Consolidation Reports ---
+reports/execution/
+reports/defects/
+reports/*.json
+reports/*.md
+defects/defects.json
+*_EXECUTION_REPORT.md
+*_DEFECT_REPORT.md
+*_QA_Report.*
+*_Master_Report.*
+*_Test_Plan.*
+
+# --- Logs & Temporary QA Artifacts / Outputs ---
+*.log
+*.tmp
+*.bak
+*.orig
+*.out
+*.pdf
+*.jsonl
+logs/
+tmp/
+temp/
+scratch/
+artifacts/
+outputs/
+*.apk
+app/*.apk
+
+# --- Auth Tokens & Environment Secrets ---
+.env
+.env.*
+token.json
+.cloud_token*
+*token*.json
+
+# --- Python Bytecode, Environments & Test Caches ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+.coverage
+htmlcov/
+
+# --- IDE / OS Files ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

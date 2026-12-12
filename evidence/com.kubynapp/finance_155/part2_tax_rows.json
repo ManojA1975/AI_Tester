@@ -1,7 +1,0 @@
-{
-  "neg_inputs": {
-    "neg_income": "100000",
-    "alpha_income": "0",
-    "neg_80c": "10000"
-  }
-}

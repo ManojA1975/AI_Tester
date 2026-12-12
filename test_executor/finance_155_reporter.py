@@ -12,6 +12,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+from reports.excel_hyperlink_manager import ExcelHyperlinkManager
 EV_DIR = PROJECT_ROOT / "evidence/com.kubynapp/finance_155"
 XML_DIR = EV_DIR / "xml"
 PNG_DIR = EV_DIR / "screenshots"
@@ -777,7 +778,7 @@ def generate_reports() -> Dict[str, Any]:
             ws_def.cell(ws_def.max_row, c_idx).alignment = Alignment(vertical="top", wrap_text=True)
     for idx, w in enumerate([16, 13, 24, 10, 32, 60, 42, 48], 1):
         ws_def.column_dimensions[get_column_letter(idx)].width = w
-    wb.save(excel_out)
+    ExcelHyperlinkManager.save_workbook(wb, excel_out, base_dirs=[PROJECT_ROOT])
 
     # Markdown Execution Report
     md_lines = [

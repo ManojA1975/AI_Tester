@@ -11,6 +11,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+from reports.excel_hyperlink_manager import ExcelHyperlinkManager
 
 
 def evaluate_adv_case(row: Dict[str, Any]) -> Tuple[str, str, str, str]:
@@ -212,7 +213,7 @@ def generate_adv_25_reports() -> Dict[str, Any]:
             ws_def.cell(ws_def.max_row, c_i).alignment = Alignment(vertical="top", wrap_text=True)
     for idx, w in enumerate([15, 13, 24, 24, 12, 38, 52, 52, 44], 1):
         ws_def.column_dimensions[get_column_letter(idx)].width = w
-    wb.save(excel_out)
+    ExcelHyperlinkManager.save_workbook(wb, excel_out, base_dirs=[PROJECT_ROOT])
 
     # Markdown Execution Report
     md_lines = [

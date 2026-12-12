@@ -10,6 +10,7 @@ Generates:
 """
 
 import json
+import os
 from collections import defaultdict
 from pathlib import Path
 from typing import List, Dict, Any, Optional
@@ -19,6 +20,8 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
 from core.models import AppModel
+from execution_recovery.screenshot_annotator import ScreenshotAnnotator
+from .excel_hyperlink_manager import ExcelHyperlinkManager, PROJECT_ROOT
 
 FONT_FAMILY = "Segoe UI"
 THIN_BORDER = Border(
@@ -126,8 +129,42 @@ class ReportGenerator:
             st_cell.alignment = Alignment(horizontal="center", vertical="center")
         self._autofit(ws)
 
+    def _prepare_annotated_evidence(self, output_path: Path) -> None:
+        inferred_base = (
+            output_path.parent.parent.parent
+            if output_path.parent.name in ("excel", "execution", "defects") and output_path.parent.parent.name == "reports"
+            else PROJECT_ROOT
+        )
+        ScreenshotAnnotator.prepare_results(self.results, base_dir=inferred_base)
+        if os.environ.get("KUBYN_ONEDRIVE_AUTO_UPLOAD", "1") != "0":
+            try:
+                from .cloud_evidence_manager import CloudEvidenceManager, OneDriveGraphClient
+
+                recipients_env = os.environ.get("KUBYN_ONEDRIVE_RECIPIENTS", "").strip()
+                client = OneDriveGraphClient()
+                if client.has_token and recipients_env:
+                    cloud_mgr = CloudEvidenceManager(
+                        project_root=inferred_base,
+                        client=client,
+                        recipients=recipients_env,
+                    )
+                    for row in self.results:
+                        for key in ("evidence_path", "xml_path"):
+                            raw_p = str(row.get(key) or "").strip()
+                            if not raw_p:
+                                continue
+                            cand = Path(raw_p)
+                            if not cand.is_absolute():
+                                cand = (inferred_base / cand).resolve()
+                            if cand.is_file():
+                                cloud_mgr.upload_and_share_file(cand)
+            except Exception:
+                # Never abort local report generation if cloud auth/recipients/policy is unavailable
+                pass
+
     def generate_excel_execution_report(self, output_path: Path) -> Path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
+        self._prepare_annotated_evidence(output_path)
         wb = openpyxl.Workbook()
         metrics = self._compute_metrics()
         app_name = str(self.metadata.get("app_name", "ANDROID APP")).upper()
@@ -221,11 +258,12 @@ class ReportGenerator:
                     c.border = THIN_BORDER
             self._autofit(ws_cov)
 
-        wb.save(output_path)
+        ExcelHyperlinkManager.save_workbook(wb, output_path, base_dirs=[PROJECT_ROOT])
         return output_path
 
     def generate_defect_report(self, output_path: Path) -> Path:
         output_path.parent.mkdir(parents=True, exist_ok=True)
+        self._prepare_annotated_evidence(output_path)
         defects = [r for r in self.results if r.get("status") == "FAIL"]
         app_name = self.metadata.get("app_name", "Android App")
         pkg = self.metadata.get("package_name", "")

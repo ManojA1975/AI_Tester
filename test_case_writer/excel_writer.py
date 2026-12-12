@@ -12,6 +12,8 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
+from reports.excel_hyperlink_manager import ExcelHyperlinkManager, PROJECT_ROOT
+
 
 FONT_FAMILY = "Segoe UI"
 HEADER_FILL = PatternFill(start_color="1B365D", end_color="1B365D", fill_type="solid")
@@ -108,5 +110,5 @@ class ExcelWriter:
             ws_mod = wb.create_sheet(title=candidate)
             cls._populate_test_sheet(ws_mod, cases)
 
-        wb.save(output_path)
+        ExcelHyperlinkManager.save_workbook(wb, output_path, base_dirs=[PROJECT_ROOT])
         return output_path

@@ -11,6 +11,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+from reports.excel_hyperlink_manager import ExcelHyperlinkManager
 
 
 # Evaluated strictly against BOTH live chat turns AND real target UI screenshots/XMLs
@@ -347,7 +348,7 @@ def generate_adv_48_reports() -> Dict[str, Any]:
     for idx_w, w in enumerate([14, 28, 12, 16, 72, 12, 38, 44], 1):
         ws_det.column_dimensions[get_column_letter(idx_w)].width = w
 
-    wb.save(excel_out)
+    ExcelHyperlinkManager.save_workbook(wb, excel_out, base_dirs=[PROJECT_ROOT])
 
     # ---- Execution Report Markdown ----
     cat_md = "\n".join(

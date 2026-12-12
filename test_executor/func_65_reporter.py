@@ -11,6 +11,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+from reports.excel_hyperlink_manager import ExcelHyperlinkManager
 
 
 # Per-case Golden-Rule evaluation grounded strictly in observed chat + target UI XML/PNG evidence
@@ -346,7 +347,7 @@ def generate_reports() -> Dict[str, Any]:
     for idx_w, w in enumerate([16, 10, 26, 12, 36, 78], 1):
         ws_def.column_dimensions[get_column_letter(idx_w)].width = w
 
-    wb.save(excel_out)
+    ExcelHyperlinkManager.save_workbook(wb, excel_out, base_dirs=[PROJECT_ROOT])
 
     # ---- Execution Report Markdown ----
     cat_rows = "\n".join(
